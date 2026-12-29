@@ -1,0 +1,37 @@
+name: Update xiaopeng2024 submodule
+
+on:
+  schedule:
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-xiaopeng2024
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository and submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Update submodule to upstream main
+        run: git submodule update --init --remote --recursive
+
+      - name: Commit updated submodule pointer
+        run: |
+          git add xiaopeng2024
+          if git diff --cached --quiet; then
+            echo "Submodule is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update xiaopeng2024 submodule"
+          git push
