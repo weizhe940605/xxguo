@@ -1,4 +1,4 @@
-name: Update xiaopeng2024 submodule
+name: Update xiaopeng2024 files
 
 on:
   schedule:
@@ -16,22 +16,24 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository and submodule
+      - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
-      - name: Update submodule to upstream main
-        run: git submodule update --init --remote --recursive
-
-      - name: Commit updated submodule pointer
+      - name: Sync files from upstream main
+        env:
+          UPSTREAM_REPOSITORY: https://github.com/xiaopeng2024/guoapp-modules.git
         run: |
-          git add xiaopeng2024
+          git clone --depth 1 --branch main "$UPSTREAM_REPOSITORY" "$RUNNER_TEMP/guoapp-modules"
+          rsync --archive --delete --exclude='.git' "$RUNNER_TEMP/guoapp-modules/" xiaopeng2024/
+
+      - name: Commit updated upstream files
+        run: |
+          git add -- xiaopeng2024
           if git diff --cached --quiet; then
-            echo "Submodule is already up to date."
+            echo "xiaopeng2024 is already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: update xiaopeng2024 submodule"
+          git commit -m "chore: sync xiaopeng2024 upstream files"
           git push
